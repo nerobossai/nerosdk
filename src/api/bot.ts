@@ -1,5 +1,5 @@
 import express from "express";
-import { logger } from "../logger";
+import { logger, Logger, LoggerConfig } from "../logger";
 import {
   deploytokenqueue,
   fetchtokenpricequeue,
@@ -22,13 +22,55 @@ import { SlackWorker } from '../workers/slackWorker';
 import { DiscordWorker } from '../workers/discordWorker';
 import { AlexaWorker } from '../workers/alexaWorker';
 import { chatCompletion } from "../services/gpt";
+import { LoggerConfigType } from "../types/config";
 
 const router = express.Router();
+
+/**
+ * Convert logger config from request to LoggerConfig format
+ */
+function parseLoggerConfig(config?: LoggerConfigType): LoggerConfig {
+  if (!config) {
+    return {
+      enabled: true,
+      level: "info",
+      enabledLevels: ["error", "warn", "info"],
+      console: true,
+    };
+  }
+
+  return {
+    enabled: config.enabled ?? true,
+    level: config.level || "info",
+    enabledLevels: config.enabled_levels || ["error", "warn", "info"],
+    console: config.console ?? true,
+    cloudwatch: config.cloudwatch ? {
+      enabled: config.cloudwatch.enabled,
+      logGroupName: config.cloudwatch.log_group_name,
+      logStreamName: config.cloudwatch.log_stream_name,
+      region: config.cloudwatch.region,
+      accessKeyId: config.cloudwatch.access_key_id,
+      secretAccessKey: config.cloudwatch.secret_access_key,
+      fromEnvFile: config.cloudwatch.from_env_file,
+    } : undefined,
+  };
+}
 
 router.post<{}>("/start", async (req, res, next) => {
   try {
     const { details } = req.body;
     if (!details) throw new BadRequestError();
+
+    // Configure logger based on request
+    if (details.logger) {
+      const loggerConfig = parseLoggerConfig(details.logger);
+      logger.updateConfig(loggerConfig);
+      logger.info("Logger configured successfully", { 
+        level: loggerConfig.level,
+        enabledLevels: loggerConfig.enabledLevels,
+        cloudwatch: loggerConfig.cloudwatch?.enabled || false,
+      });
+    }
 
     // Initialize Slack if configured
     if (details.platforms?.slack) {
@@ -37,11 +79,7 @@ router.post<{}>("/start", async (req, res, next) => {
         await slackWorker.init();
         logger.info('Slack worker initialized successfully');
       } catch (error) {
-        logger.error({
-          message: 'Failed to initialize Slack worker',
-          error,
-          type: 'SLACK_INIT_ERROR',
-        });
+        logger.error('Failed to initialize Slack worker', { error, type: 'SLACK_INIT_ERROR' });
       }
     }
 
@@ -52,11 +90,7 @@ router.post<{}>("/start", async (req, res, next) => {
         await discordWorker.init();
         logger.info('Discord worker initialized successfully');
       } catch (error) {
-        logger.error({
-          message: 'Failed to initialize Discord worker',
-          error,
-          type: 'DISCORD_INIT_ERROR',
-        });
+        logger.error('Failed to initialize Discord worker', { error, type: 'DISCORD_INIT_ERROR' });
       }
     }
 
@@ -67,11 +101,7 @@ router.post<{}>("/start", async (req, res, next) => {
         await alexaWorker.init();
         logger.info('Alexa worker initialized successfully');
       } catch (error) {
-        logger.error({
-          message: 'Failed to initialize Alexa worker',
-          error,
-          type: 'ALEXA_INIT_ERROR',
-        });
+        logger.error('Failed to initialize Alexa worker', { error, type: 'ALEXA_INIT_ERROR' });
       }
     }
 
@@ -132,7 +162,7 @@ router.post<{}>("/start", async (req, res, next) => {
     }
 
     // create token using SENDAI solana-agent-ket
-    if (details.sendai.deployToken) {
+    if (details.sendai?.deployToken) {
       deploytokenqueue.push({
         mentioned_handle: details?.metadata?.twitter_handle || DEFAULT_X_HANDLE,
         prompt: details.replies_prompt,
@@ -145,7 +175,7 @@ router.post<{}>("/start", async (req, res, next) => {
     }
 
     // create NFT collection using metaplex code
-    if (details.sendai.createNftCollection) {
+    if (details.sendai?.createNftCollection) {
       nftcreationqueue.push({
         mentioned_handle: details?.metadata?.twitter_handle || DEFAULT_X_HANDLE,
         prompt: details.replies_prompt,
@@ -158,7 +188,7 @@ router.post<{}>("/start", async (req, res, next) => {
     }
 
     // swap tokens using jupiter api
-    if (details.sendai.swapTokens) {
+    if (details.sendai?.swapTokens) {
       tokenswapqueue.push({
         mentioned_handle: details?.metadata?.twitter_handle || DEFAULT_X_HANDLE,
         prompt: details.replies_prompt,
@@ -171,7 +201,7 @@ router.post<{}>("/start", async (req, res, next) => {
     }
 
     // lend tokens
-    if (details.sendai.lendTokens) {
+    if (details.sendai?.lendTokens) {
       tokenlendqueue.push({
         mentioned_handle: details?.metadata?.twitter_handle || DEFAULT_X_HANDLE,
         prompt: details.replies_prompt,
@@ -184,7 +214,7 @@ router.post<{}>("/start", async (req, res, next) => {
     }
 
     // stake solana
-    if (details.sendai.stakeSOL) {
+    if (details.sendai?.stakeSOL) {
       solstakequeue.push({
         mentioned_handle: details?.metadata?.twitter_handle || DEFAULT_X_HANDLE,
         prompt: details.replies_prompt,
@@ -197,7 +227,7 @@ router.post<{}>("/start", async (req, res, next) => {
     }
 
     // fetch tokens
-    if (details.sendai.fetchTokenPrice) {
+    if (details.sendai?.fetchTokenPrice) {
       fetchtokenpricequeue.push({
         mentioned_handle: details?.metadata?.twitter_handle || DEFAULT_X_HANDLE,
         prompt: details.replies_prompt,
@@ -210,7 +240,7 @@ router.post<{}>("/start", async (req, res, next) => {
     }
 
     // airdrop SPL tokens
-    if (details.sendai.airdropTokens) {
+    if (details.sendai?.airdropTokens) {
       tokenairdropqueue.push({
         mentioned_handle: details?.metadata?.twitter_handle || DEFAULT_X_HANDLE,
         prompt: details.replies_prompt,
@@ -227,10 +257,7 @@ router.post<{}>("/start", async (req, res, next) => {
     });
   } catch (err: any) {
     console.log(err);
-    logger.error({
-      message: err.message,
-      type: "REGISTER_PROMPT_ERROR",
-    });
+    logger.error(err.message, { type: "REGISTER_PROMPT_ERROR" });
     next(err);
   }
 });

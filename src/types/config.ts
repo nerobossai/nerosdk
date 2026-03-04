@@ -27,6 +27,24 @@ export interface AIConfig {
     from_env_file: boolean;
 }
 
+export interface CloudWatchConfig {
+    enabled: boolean;
+    log_group_name: string;
+    log_stream_name: string;
+    region?: string;
+    access_key_id?: string;
+    secret_access_key?: string;
+    from_env_file?: boolean;
+}
+
+export interface LoggerConfigType {
+    enabled?: boolean;
+    level?: "error" | "warn" | "info" | "debug" | "verbose" | "silly";
+    enabled_levels?: ("error" | "warn" | "info" | "debug" | "verbose" | "silly")[];
+    console?: boolean;
+    cloudwatch?: CloudWatchConfig;
+}
+
 // Add to your existing BotConfig interface:
 export interface BotConfig {
     details: {
@@ -35,5 +53,6 @@ export interface BotConfig {
         xai_config?: AIConfig;
         openai_config?: AIConfig;
         platforms?: Platforms;
+        logger?: LoggerConfigType;
     }
-} 
+}  
