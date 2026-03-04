@@ -283,6 +283,90 @@ Check our contribution guidelines [here](https://github.com/nerobossai/nerosdk/b
 
 The development of `nerosdk` is inspired by the principles of decentralization and community-driven innovation outlined by Nero Labs. We extend our gratitude to the Nero community for their support and contributions.
 
+## Logging Configuration
+
+nerosdk now includes a configurable logging system with support for multiple log levels and cloud providers.
+
+### Basic Logging Setup
+
+```json
+{
+  "details": {
+    "logger": {
+      "enabled": true,
+      "level": "info",
+      "enabled_levels": ["error", "warn", "info"],
+      "console": true
+    }
+  }
+}
+```
+
+### Log Levels
+
+The following log levels are supported (in order of priority):
+- `error`: Error messages
+- `warn`: Warning messages  
+- `info`: Informational messages
+- `debug`: Debug messages
+- `verbose`: Verbose output
+- `silly`: All messages
+
+### CloudWatch Integration
+
+To send logs to AWS CloudWatch:
+
+```json
+{
+  "details": {
+    "logger": {
+      "enabled": true,
+      "level": "info",
+      "enabled_levels": ["error", "warn", "info", "debug"],
+      "console": true,
+      "cloudwatch": {
+        "enabled": true,
+        "log_group_name": "nerosdk-logs",
+        "log_stream_name": "production",
+        "region": "us-east-1",
+        "from_env_file": true
+      }
+    }
+  }
+}
+```
+
+When `from_env_file` is `true`, the logger will use the following environment variables:
+- `AWS_ACCESS_KEY_ID`
+- `AWS_SECRET_ACCESS_KEY`
+
+Alternatively, you can provide credentials directly:
+
+```json
+{
+  "details": {
+    "logger": {
+      "cloudwatch": {
+        "enabled": true,
+        "log_group_name": "nerosdk-logs",
+        "log_stream_name": "production",
+        "region": "us-east-1",
+        "access_key_id": "YOUR_ACCESS_KEY",
+        "secret_access_key": "YOUR_SECRET_KEY",
+        "from_env_file": false
+      }
+    }
+  }
+}
+```
+
+### Logger Features
+
+1. **Toggle Log Levels**: Enable/disable specific log levels at runtime
+2. **Cloud Provider Support**: Built-in CloudWatch integration with extensible architecture
+3. **Configurable via Start Request**: Configure logging when starting the agent
+4. **Console & Cloud**: Log to both console and cloud providers simultaneously
+
 ## Environment Variables
 
 Nerocity API Key: e9DDuU4puwTiZwWLqisJ7itsb98l8b8RowdGPepwy77mA <br/>
