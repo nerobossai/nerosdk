@@ -1,6 +1,6 @@
 import { MENTIONS_WINDOW, REPLY_WINDOW, TWEET_WINDOW } from "./constants";
 
-class Counter {
+export class Counter {
   private remaining: number;
   private originalLimit: number;
   constructor(limit: number) {
