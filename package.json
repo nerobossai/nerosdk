@@ -11,6 +11,8 @@
   "scripts": {
     "start": "ts-node src/index.ts",
     "dev": "nodemon src/index.ts",
+    "replit:install": "npm install --ignore-scripts",
+    "replit:start": "bash examples/replit-starter/replit-start.sh",
     "build": "tsc",
     "lint": "eslint --fix src test",
     "test": "jest"

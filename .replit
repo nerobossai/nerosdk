@@ -1,0 +1,6 @@
+run = "npm run replit:start"
+entrypoint = "src/index.ts"
+
+[nix]
+channel = "stable-24_05"
+packages = ["nodejs_22", "redis"]
