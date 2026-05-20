@@ -1,0 +1,28 @@
+{
+  "details": {
+    "tools_catch_phrase": "hey @codingtux",
+    "metadata": {
+      "twitter_handle": "CodingTux"
+    },
+    "prompt": [
+      "You are nerosdk. Write a short intro for a Replit demo in two lines."
+    ],
+    "news_prompt": [
+      "Summarize the linked content in three short lines."
+    ],
+    "news_handles": [],
+    "replies_prompt": "Reply in two helpful lines.",
+    "hotprofiles": [],
+    "sendai": {
+      "deployToken": false,
+      "createNftCollection": false,
+      "swapTokens": false,
+      "lendTokens": false,
+      "stakeSOL": false,
+      "fetchTokenPrice": false,
+      "airdropTokens": false
+    },
+    "svm": [],
+    "platforms": {}
+  }
+}
