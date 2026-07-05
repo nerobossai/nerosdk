@@ -27,13 +27,14 @@ export interface AIConfig {
     from_env_file: boolean;
 }
 
-// Add to your existing BotConfig interface:
+import { LoggerConfig } from "../logger/LoggerConfig";
+
 export interface BotConfig {
     details: {
-        // ... existing properties ...
         model?: "gpt-4o" | "grok-3";
         xai_config?: AIConfig;
         openai_config?: AIConfig;
         platforms?: Platforms;
+        log_config?: LoggerConfig;
     }
 } 

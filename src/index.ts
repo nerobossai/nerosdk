@@ -1,7 +1,25 @@
 require("dotenv").config({ path: "/etc/twitter-service.env" });
 import app from "./app";
-import { logger } from "./logger";
+import { logger, configureLogger } from "./logger";
 import { cacheClient } from "./storage/redis";
+
+if (process.env.CLOUDWATCH_LOG_GROUP) {
+  configureLogger({
+    cloudwatch: {
+      logGroupName: process.env.CLOUDWATCH_LOG_GROUP,
+      logStreamName: process.env.CLOUDWATCH_LOG_STREAM || "nerosdk-default",
+      awsRegion: process.env.AWS_REGION || "us-east-1",
+      awsAccessKeyId: process.env.AWS_ACCESS_KEY_ID,
+      awsSecretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
+    },
+  });
+}
+
+if (process.env.LOG_LEVELS) {
+  configureLogger({
+    enabledLevels: process.env.LOG_LEVELS.split(","),
+  });
+}
 import {
   resetGithubLimitJob,
   resetHotProfilesLimitJob,
